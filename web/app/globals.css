@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Light Mode Defaults */
+  --background: #f4f4f5;
+  --surface: #ffffff;
+  --text-main: #18181b;
+  --text-muted: #71717a;
+  --primary: #2563eb;
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(0, 0, 0, 0.1);
+  --glass-card: rgba(255, 255, 255, 0.8);
+}
+
+.dark {
+  /* Dark Mode Overrides */
+  --background: #050505;
+  --surface: #0a0a0a;
+  --text-main: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --primary: #00f2ff;
+  --glass-bg: rgba(5, 5, 5, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-card: rgba(5, 5, 5, 0.7);
+}
+
+body {
+  @apply bg-background text-[var(--text-main)] antialiased selection:bg-[var(--primary)] selection:text-white transition-colors duration-300;
+  /* Subtle mesh gradient overlay if desired, but handle visibility per theme if complex */
+}
+
+.glass-card {
+  @apply bg-[var(--glass-card)] backdrop-blur-md border border-[var(--glass-border)] text-[var(--text-main)];
+}
+

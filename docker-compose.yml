@@ -1,0 +1,94 @@
+version: '3.8'
+
+services:
+  # Relational DB + Vector Extension
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: helpdesk_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: helpdesk_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # NoSQL DB for Logs & Chat History
+  mongo:
+    image: mongo:7.0
+    container_name: helpdesk_mongo
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  # Redis for Caching & Queues
+  redis:
+    image: redis:alpine
+    container_name: helpdesk_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  # Local S3-compatible storage (Optional for file uploads if not using Cloud)
+  minio:
+    image: minio/minio
+    container_name: helpdesk_minio
+    restart: always
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: password
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  # Backend Service
+  backend:
+    build: ./backend
+    container_name: helpdesk_backend
+    restart: always
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - DB_TYPE=postgres
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USER=admin
+      - DB_PASSWORD=password
+      - DB_NAME=helpdesk_db
+      - MONGO_HOST=mongo
+      - MONGO_PORT=27017
+      - MONGO_USER=admin
+      - MONGO_PASSWORD=password
+    depends_on:
+      - postgres
+
+  # Frontend Service
+  web:
+    build: ./web
+    container_name: helpdesk_web
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:3001
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  mongo_data:
+  redis_data:
+  minio_data:
